@@ -47,7 +47,22 @@ let gigachatAccessToken = '';
 let gigachatTokenExpiresAt = 0;
 
 async function fetchWithTimeout(url, options = {}, timeoutMs = 18000) {
-  return fetch(url, { ...options, signal: AbortSignal.timeout(timeoutMs) });
+  try {
+    return await fetch(url, {
+      ...options,
+      signal: AbortSignal.timeout(timeoutMs)
+    });
+  } catch (error) {
+    console.error('OUTBOUND FETCH DIAGNOSTICS:', {
+      host: new URL(url).host,
+      message: error.message,
+      cause: error.cause?.message,
+      code: error.cause?.code,
+      nestedCode: error.cause?.cause?.code
+    });
+
+    throw error;
+  }
 }
 
 async function getGigaChatToken() {
